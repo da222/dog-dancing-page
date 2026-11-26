@@ -1,0 +1,337 @@
+/* ===== 무대 & 레이아웃 ===== */
+.layout {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2rem 1.5rem 1.5rem;
+  gap: 1.5rem;
+}
+
+.header {
+  text-align: center;
+}
+
+.header h1 {
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.subtitle {
+  font-size: clamp(1rem, 2.2vw, 1.2rem);
+  opacity: 0.75;
+}
+
+.main {
+  flex: 1;
+  width: 100%;
+  max-width: 960px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.footer {
+  font-size: 0.85rem;
+  opacity: 0.7;
+  text-align: center;
+}
+
+kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 0 0.35em;
+  margin: 0 0.1em;
+  border-radius: 6px;
+  background: var(--card);
+  border: 1px solid rgba(74, 44, 26, 0.2);
+  font-family: inherit;
+  font-size: 0.85em;
+  text-align: center;
+}
+
+.stage {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 2rem;
+}
+
+.spotlight {
+  position: absolute;
+  top: 0;
+  width: min(420px, 90vw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.85), transparent 65%);
+  pointer-events: none;
+}
+
+.dog-button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-radius: 24px;
+  padding: 0.5rem;
+}
+
+.dog-svg {
+  display: block;
+  width: clamp(200px, 32vw, 320px);
+  height: auto;
+  overflow: visible;
+}
+
+.dog-mover {
+  display: block;
+  transform-origin: 50% 90%;
+  will-change: transform;
+}
+
+.dog-shadow {
+  display: block;
+  width: 60%;
+  height: 14px;
+  margin-top: -8px;
+  border-radius: 50%;
+  background: rgba(74, 44, 26, 0.18);
+  will-change: transform, opacity;
+}
+
+.stage-caption {
+  margin-top: 1rem;
+  font-size: clamp(1rem, 2.4vw, 1.25rem);
+  font-weight: 600;
+  min-height: 1.6em;
+  text-align: center;
+}
+
+/* ===== 공통 타이밍 (속도는 --speed로 조절) ===== */
+.dog-button {
+  --beat: calc(0.8s / var(--speed, 1));
+}
+
+.dog-mover,
+.dog-shadow,
+.dog-tail,
+.dog-ear,
+.dog-arm,
+.dog-head,
+.dog-eyes {
+  animation-duration: var(--beat);
+  animation-iteration-count: infinite;
+  animation-timing-function: ease-in-out;
+}
+
+.is-paused .dog-mover,
+.is-paused .dog-shadow,
+.is-paused .dog-tail,
+.is-paused .dog-ear,
+.is-paused .dog-arm,
+.is-paused .dog-head,
+.is-paused .dog-eyes {
+  animation-play-state: paused;
+}
+
+/* SVG 부위는 각자 박스를 기준으로 회전 */
+.dog-tail,
+.dog-ear,
+.dog-arm,
+.dog-head,
+.dog-eyes {
+  transform-box: fill-box;
+}
+
+/* ===== 부위별 상시 동작 ===== */
+.dog-tail {
+  transform-origin: 0% 100%;
+  animation-name: tail-wag;
+  animation-duration: calc(var(--beat) / 2);
+}
+
+.dog-ear-left {
+  transform-origin: 80% 10%;
+  animation-name: ear-flop-left;
+}
+
+.dog-ear-right {
+  transform-origin: 20% 10%;
+  animation-name: ear-flop-right;
+}
+
+.dog-arm-left {
+  transform-origin: 50% 5%;
+  animation-name: arm-wave-left;
+}
+
+.dog-arm-right {
+  transform-origin: 50% 5%;
+  animation-name: arm-wave-right;
+}
+
+.dog-head {
+  transform-origin: 50% 90%;
+  animation-name: head-bob;
+}
+
+.dog-eyes {
+  transform-origin: 50% 50%;
+  animation-name: blink;
+  animation-duration: calc(var(--beat) * 5);
+  animation-timing-function: linear;
+}
+
+@keyframes tail-wag {
+  0%, 100% { transform: rotate(-12deg); }
+  50% { transform: rotate(18deg); }
+}
+
+@keyframes ear-flop-left {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(14deg); }
+}
+
+@keyframes ear-flop-right {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-14deg); }
+}
+
+@keyframes arm-wave-left {
+  0%, 100% { transform: rotate(10deg); }
+  50% { transform: rotate(60deg); }
+}
+
+@keyframes arm-wave-right {
+  0%, 100% { transform: rotate(-60deg); }
+  50% { transform: rotate(-10deg); }
+}
+
+@keyframes head-bob {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(6deg); }
+}
+
+@keyframes blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+
+/* ===== 춤 종류별 전신 동작 ===== */
+
+/* 1. 살랑살랑: 좌우 흔들기 */
+.dance-wiggle .dog-mover { animation-name: wiggle; animation-duration: calc(var(--beat) * 2); }
+.dance-wiggle .dog-shadow { animation-name: shadow-sway; animation-duration: calc(var(--beat) * 2); }
+
+@keyframes wiggle {
+  0%, 100% { transform: translateX(0) rotate(0deg); }
+  25% { transform: translateX(-18px) rotate(-10deg); }
+  75% { transform: translateX(18px) rotate(10deg); }
+}
+
+@keyframes shadow-sway {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-14px); }
+  75% { transform: translateX(14px); }
+}
+
+/* 2. 점프점프: 위아래 점프 + 찌그러짐 */
+.dance-jump .dog-mover { animation-name: jump; animation-timing-function: cubic-bezier(0.3, 0, 0.4, 1); }
+.dance-jump .dog-shadow { animation-name: shadow-jump; animation-timing-function: cubic-bezier(0.3, 0, 0.4, 1); }
+
+@keyframes jump {
+  0%, 100% { transform: translateY(0) scale(1.08, 0.9); }
+  15% { transform: translateY(0) scale(0.95, 1.05); }
+  50% { transform: translateY(-70px) scale(1, 1); }
+  85% { transform: translateY(0) scale(0.97, 1.03); }
+}
+
+@keyframes shadow-jump {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(0.55); opacity: 0.45; }
+}
+
+/* 3. 빙글빙글: 회전 + 크기 변화 */
+.dance-spin .dog-mover {
+  transform-origin: 50% 55%;
+  animation-name: spin;
+  animation-duration: calc(var(--beat) * 3);
+  animation-timing-function: cubic-bezier(0.6, 0, 0.4, 1);
+}
+.dance-spin .dog-shadow { animation-name: shadow-pulse; animation-duration: calc(var(--beat) * 1.5); }
+
+@keyframes spin {
+  0% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(180deg) scale(0.85); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+
+@keyframes shadow-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(0.8); }
+}
+
+/* 4. 그루브: 흔들기·점프·회전·크기 변화 콤보 */
+.dance-groove .dog-mover { animation-name: groove; animation-duration: calc(var(--beat) * 4); }
+.dance-groove .dog-shadow { animation-name: shadow-groove; animation-duration: calc(var(--beat) * 4); }
+
+@keyframes groove {
+  0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+  12.5% { transform: translate(-20px, 0) rotate(-12deg) scale(1); }
+  25% { transform: translate(0, -40px) rotate(0deg) scale(1.05); }
+  37.5% { transform: translate(20px, 0) rotate(12deg) scale(1); }
+  50% { transform: translate(0, 0) rotate(0deg) scale(1.12, 0.9); }
+  62.5% { transform: translate(0, -55px) rotate(180deg) scale(0.95); }
+  75% { transform: translate(0, 0) rotate(360deg) scale(1); }
+  87.5% { transform: translate(0, 0) rotate(360deg) scale(1.15); }
+}
+
+@keyframes shadow-groove {
+  0%, 50%, 75%, 100% { transform: translateX(0) scale(1); opacity: 1; }
+  12.5% { transform: translateX(-16px) scale(1); }
+  25% { transform: scale(0.7); opacity: 0.6; }
+  37.5% { transform: translateX(16px) scale(1); }
+  62.5% { transform: scale(0.6); opacity: 0.5; }
+}
+
+/* ===== 음표 ===== */
+.notes {
+  position: absolute;
+  top: 1rem;
+  width: clamp(240px, 40vw, 400px);
+  height: 0;
+  pointer-events: none;
+}
+
+.notes span {
+  position: absolute;
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  color: var(--accent);
+  opacity: 0;
+  animation: float-note 2.4s ease-out infinite;
+  will-change: transform, opacity;
+}
+
+.notes span:nth-child(1) { left: 0; animation-delay: 0s; }
+.notes span:nth-child(2) { right: 0; animation-delay: 0.8s; }
+.notes span:nth-child(3) { left: 45%; animation-delay: 1.6s; }
+
+@keyframes float-note {
+  0% { transform: translateY(80px) rotate(-10deg); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translateY(-20px) rotate(15deg); opacity: 0; }
+}
+
+/* 상태 전환을 부드럽게 */
+.dog-button:hover .dog-svg {
+  filter: drop-shadow(0 6px 14px rgba(224, 90, 58, 0.25));
+}
+
+.dog-svg {
+  transition: filter 0.25s ease;
+}
